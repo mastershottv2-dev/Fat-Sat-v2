@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAT//SAT — mockup GUI wtyczki</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#111;--line:#35332e;--muted:#99988f;--cream:#f1eee3;--orange:#ff5738;--yellow:#f4d64e;--track:#33312d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080909;color:var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{display:grid;place-items:center;padding:12px}
+.plugin{width:min(100%,440px);height:auto;max-height:calc(100vh - 24px);min-height:0;overflow:auto;background:linear-gradient(155deg,#121212,#101010 62%);border:1px solid #595959;box-shadow:0 18px 50px #000a;position:relative}
+.header{height:60px;margin:0 12px;border-bottom:1px solid #353535;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 18px}.brand{display:flex;align-items:center;gap:12px}.mark{width:36px;height:36px;border-radius:11px;background:var(--orange);display:grid;place-items:center;color:#24130e;font-weight:900;font-size:18px}.name{font-size:16px;font-weight:850;letter-spacing:.04em}.sub{margin-top:3px;font-size:10px;color:#a09f98;letter-spacing:.03em}.bypass{min-width:78px;padding:7px 14px;border-radius:8px;border:1px solid #ff745c;color:#eee9dc;background:linear-gradient(180deg,#302d29,#242321);font-size:10px;font-weight:800;cursor:pointer;transition:.18s}.bypass[aria-pressed="true"]{background:linear-gradient(135deg,#ff7047,#f4d64e);border-color:#ffb077;color:#20140f;box-shadow:0 0 17px #ff704733}
+.main{padding:22px 24px 35px}.section{display:flex;align-items:center;gap:9px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#aaa79c}.section:after{content:"";height:1px;background:#393833;flex:1}
+.big-wrap{height:222px;display:flex;align-items:center;flex-direction:column;padding-top:18px}.knob{--size:176px;--pad:7px;--arc:45%;width:var(--size);height:var(--size);position:relative;border-radius:50%;cursor:ns-resize;touch-action:none;user-select:none;outline:none;filter:drop-shadow(0 9px 17px #0008)}.knob.small{--size:110px;--pad:4px}.knob:focus-visible .inner{box-shadow:0 0 0 2px #f4d64e66,inset 0 2px 14px #0009}.ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,var(--orange) 0deg,var(--yellow) 268deg,var(--track) 270deg,#282724 360deg);padding:var(--pad)}.ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0%,transparent calc(var(--needle) - .35%),#f4eee1 calc(var(--needle) - .35%),#f4eee1 calc(var(--needle) + .35%),transparent calc(var(--needle) + .35%),transparent 100%);mask:radial-gradient(farthest-side,transparent calc(100% - var(--pad) - 2px),#000 calc(100% - var(--pad) - 1px))}.small .inner{inset:14px;background:radial-gradient(circle at 42% 28%,#24231f,#171715 72%);border:1px solid #49453a;box-shadow:none}.inner{position:absolute;inset:calc(var(--pad) + 17px);border:1px solid #49453a;border-radius:50%;background:radial-gradient(circle at 42% 28%,#24231f,#171715 66%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;box-shadow:inset 0 2px 14px #0009}.small .inner{inset:14px;gap:2px}.ring:before{display:none}.indicator{position:absolute;inset:0;border-radius:50%;transform:rotate(0deg);pointer-events:none;z-index:2}.indicator:after{content:"";position:absolute;left:50%;top:0;width:3px;height:calc(var(--pad) + 1px);transform:translateX(-50%);border-radius:2px;background:#fff7ee;box-shadow:0 0 5px #fff8}.small .indicator:after{width:4px;height:9.5px;background:#fff;box-shadow:0 0 7px #fff,0 0 2px #000}#fat .indicator:after{width:6px;height:15px;background:#fff;box-shadow:0 0 10px #fff,0 0 3px #000}.label{font-size:10px;letter-spacing:.12em;color:#aaa79e;text-transform:uppercase}#fat .label{font-size:13px;letter-spacing:.15em}.value{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums}.small .value{font-size:18px}.unit{font-size:9px;color:var(--orange);font-weight:800;letter-spacing:.1em}.small .label{font-size:10px}.small .unit{font-size:9px}.range{display:flex;justify-content:space-between;width:270px;margin-top:10px;color:#96948c;font-size:10px;text-transform:uppercase}
+.row{display:flex;width:100%;justify-content:space-around;gap:0;margin-top:4px}.mini-col{width:110px;display:flex;align-items:center;flex-direction:column;gap:7px}.mini-caption{text-align:center;color:#aaa79e;text-transform:uppercase;font-size:10px;line-height:1.5}.mini-caption b{font-size:10px;color:var(--yellow);font-weight:700}
+.graph{margin-top:22px}.graph-head{height:28px;display:flex;justify-content:space-between;align-items:flex-start;color:#aaa79e;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.graph-head b{font-weight:600;color:#aaa79e}.chart{height:108px;width:100%;border:0;background:transparent;display:block}
+@media(max-width:560px){body{padding:0}.plugin{height:auto;max-height:none;min-height:0;border:0}.main{padding:20px 22px 33px}.big-wrap{height:222px}.graph{margin-top:22px}.row{gap:16px}}
+</style>
+</head>
+<body><main class="plugin">
+<header class="header"><div class="brand"><div class="mark">F</div><div><div class="name">FAT//SAT</div></div></div><button class="bypass" id="bypass" aria-pressed="false">BYPASS</button></header>
+<div class="main">
+<section class="big-wrap"><div class="knob" id="fat" role="slider" tabindex="0" aria-label="Fatness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45"><div class="ring"></div><div class="indicator"></div><div class="inner"><div class="label">Fatness</div><div class="value">45</div><div class="unit">% DRIVE</div></div></div></section>
+<section class="row"><div class="mini-col"><div class="knob small" id="color" role="slider" tabindex="0" aria-label="Color" aria-valuemin="0" aria-valuemax="10" aria-valuenow="5.6"><div class="ring"></div><div class="indicator"></div><div class="inner"><div class="label">Color</div><div class="value">5.6</div><div class="unit">dB PEAK</div></div></div><div class="mini-caption">Peak EQ<br><b>6.0 kHz</b></div></div><div class="mini-col"><div class="knob small" id="upward" role="slider" tabindex="0" aria-label="Upward" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="ring"></div><div class="indicator"></div><div class="inner"><div class="label">Upward</div><div class="value">0.0</div><div class="unit">COMP</div></div></div><div class="mini-caption">Parallel Lift · Stereo<br><b>0.0</b></div></div></section>
+</div></main>
+<script>
+(()=>{
+ const specs={
+  fat:{max:100,step:1,init:45,fmt:v=>String(Math.round(v))},
+  color:{max:10,step:.1,init:5.6,fmt:v=>Number(v).toFixed(1)},
+  upward:{max:4,step:.1,init:0,fmt:v=>Number(v).toFixed(1)}
+ };
+ for(const [id,s] of Object.entries(specs)){
+  const el=document.getElementById(id),val=el.querySelector('.value');let v=s.init,drag=false,lastY=0;
+  function set(n){v=Math.max(0,Math.min(s.max,Math.round(n/s.step)*s.step));val.textContent=s.fmt(v);el.setAttribute('aria-valuenow',v)}
+  set(v);
+  el.addEventListener('pointerdown',e=>{drag=true;lastY=e.clientY;el.setPointerCapture(e.pointerId);el.focus()});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const dy=lastY-e.clientY;lastY=e.clientY;set(v+dy*s.max/180)});
+  el.addEventListener('pointerup',()=>drag=false);el.addEventListener('pointercancel',()=>drag=false);
+  el.addEventListener('dblclick',()=>set(s.init));
+  el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){set(v+s.step);e.preventDefault()}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){set(v-s.step);e.preventDefault()}if(e.key==='Home')set(0);if(e.key==='End')set(s.max)});
+ }
+ const b=document.getElementById('bypass');b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on)};
+})();
+</script></body></html>
