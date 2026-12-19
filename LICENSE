@@ -1,0 +1,36 @@
+FAT//SAT Audio Plugin
+Copyright (c) 2026 FAT//SAT. All rights reserved.
+
+===============================================================================
+All rights reserved.
+
+No permission is granted to copy, modify, merge, publish, distribute, sublicense
+and/or sell copies of this software (including its source code, DSP algorithms,
+GUI assets, mockups and documentation), except for viewing this repository on
+GitHub under the platform's standard terms (forking and viewing as permitted by
+GitHub's Terms of Service does not grant any further rights to the software).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+===============================================================================
+Third-party components
+======================
+
+This "All rights reserved" notice covers the FAT//SAT plugin only. It does NOT
+cover the third-party components below; each remains under its own license.
+
+1) JUCE framework (build dependency; not vendored in this repository)
+   https://juce.com — licensed under the GPLv3 or a JUCE commercial license.
+   Distributing the built plugin requires complying with one of those
+   (see https://juce.com/legal/ and JUCE's LICENSE.md).
+
+2) Inter typeface (Resources/Inter-ExtraBold.ttf)
+   Copyright (c) 2016-2020 The Inter Project Authors.
+   Licensed under the SIL Open Font License, Version 1.1.
+   Full text: Resources/Inter-LICENSE.txt
