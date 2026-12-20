@@ -34,6 +34,33 @@ juce::Colour colourFromARGB (unsigned int argb)
 {
     return juce::Colour (0xff000000u | argb);
 }
+
+// Rotating white knob indicator (mockup .indicator:after). The value maps onto
+// the 270 deg arc with the unfilled quarter at the bottom: 0 -> 7:30,
+// mid -> 12:00 (the pole opposite the gap centre), max -> 4:30.
+void drawKnobTick (juce::Graphics& g, const SkinLayout::Rect& knob,
+                   float tickW, float tickL, float glowR, float norm)
+{
+    const float cx = (float) (knob.x + knob.w * 0.5);
+    const float cy = (float) (knob.y + knob.h * 0.5);
+    const float outerR = (float) (knob.w * 0.5);
+    const float angleDeg = 225.0f + 270.0f * juce::jlimit (0.0f, 1.0f, norm);
+    const float rad = juce::degreesToRadians (angleDeg);
+    const float rMid = outerR - tickL * 0.5f;
+    const float tx = cx + std::sin (rad) * rMid;
+    const float ty = cy - std::cos (rad) * rMid;
+
+    juce::ColourGradient glow (juce::Colours::white.withAlpha (0.45f), tx, ty,
+                               juce::Colours::white.withAlpha (0.0f), tx, ty + glowR, true);
+    g.setGradientFill (glow);
+    g.fillEllipse (tx - glowR, ty - glowR, glowR * 2.0f, glowR * 2.0f);
+
+    g.saveState();
+    g.addTransform (juce::AffineTransform::rotation (rad, tx, ty));
+    g.setColour (juce::Colours::white);
+    g.fillRoundedRectangle (tx - tickW * 0.5f, ty - tickL * 0.5f, tickW, tickL, 2.0f);
+    g.restoreState();
+}
 }
 
 FatSatEditor::FatSatEditor (FatSatProcessor& p)
@@ -86,6 +113,13 @@ void FatSatEditor::paint (juce::Graphics& g)
     drawValueText (g, FatSatParams::fatness, SkinLayout::fatValue);
     drawValueText (g, FatSatParams::color, SkinLayout::colorValue);
     drawValueText (g, FatSatParams::upward, SkinLayout::upwardValue);
+
+    drawKnobTick (g, SkinLayout::fatKnob, 6.0f, 15.0f, 13.0f,
+                  proc.apvts.getParameter ("fatness")->getValue());
+    drawKnobTick (g, SkinLayout::colorKnob, 4.0f, 9.5f, 8.5f,
+                  proc.apvts.getParameter ("color")->getValue());
+    drawKnobTick (g, SkinLayout::upwardKnob, 4.0f, 9.5f, 8.5f,
+                  proc.apvts.getParameter ("upward")->getValue());
 }
 
 void FatSatEditor::drawValueText (juce::Graphics& g, int paramIndex, const SkinLayout::ValueText& v)

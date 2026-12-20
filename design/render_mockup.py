@@ -128,10 +128,15 @@ def main() -> int:
         layout = page.evaluate(EXTRACT)
         plugin = page.locator(".plugin")
 
-        # Bake the static skin: hide the three dynamic value texts.
+        # Bake the static skin: hide the three dynamic value texts and the
+        # rotating indicators (the editor draws live ticks on top).
         page.evaluate(
-            "() => document.querySelectorAll('.value')"
-            ".forEach(e => e.style.visibility = 'hidden')"
+            "() => {"
+            " document.querySelectorAll('.value')"
+            ".forEach(e => e.style.visibility = 'hidden');"
+            " document.querySelectorAll('.indicator')"
+            ".forEach(e => e.style.visibility = 'hidden');"
+            "}"
         )
         plugin.screenshot(path=str(RES / "bg_off.png"))
 
