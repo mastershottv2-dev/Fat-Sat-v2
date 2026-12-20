@@ -53,9 +53,24 @@ private:
     static double primitive (double x, double drive, double asym) noexcept;
     static float inputCeiling (float drive, float asym) noexcept;
 
+    // Legacy shaper: the html prototype's WaveShaper-4x fallback path --
+    // pointwise knee transfer over a 4x oversampler (32-tap windowed-sinc
+    // polyphase up / decimating down), no headroom dynamics and no residual
+    // blend (those live inside the ADAA worklet in the prototype).
+    struct ShaperOs4x
+    {
+        std::array<float, 8> upHist {};
+        std::array<float, 32> downHist {};
+        int upIdx { 0 }, downIdx { 0 };
+        void reset() noexcept { upHist.fill (0); downHist.fill (0); upIdx = downIdx = 0; }
+    };
+    ShaperOs4x os4x[2];
+    float shapeLegacy (int ch, float x, float drive, float asym) noexcept;
+
     double sampleRate { 44100.0 };
     int channels { 2 };
-    float fatness { 0.24f }, color { 0.5f }, upward { 0.5f }, bypass { 0.0f };
+    float fatness { 0.24f }, color { 0.5f }, upward { 0.5f }, bypass { 0.0f }, legacy { 0.0f };
+    bool legacyMode { false };
     float envFast { 0 }, envSlow { 0 }, programTime { 0 }, lift { 0 }, amountSmoothed { 0 };
     float peakEnv { 0 }, bassSq { 0 }, headroomDb { 0 };
     bool adaaReady[2] { false, false };
@@ -67,4 +82,5 @@ private:
     std::atomic<float>* pColor { nullptr };
     std::atomic<float>* pUpward { nullptr };
     std::atomic<float>* pBypass { nullptr };
+    std::atomic<float>* pLegacy { nullptr };
 };

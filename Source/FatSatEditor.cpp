@@ -72,6 +72,8 @@ FatSatEditor::FatSatEditor (FatSatProcessor& p)
 {
     bgOff = juce::ImageCache::getFromMemory (BinaryData::bg_off_png, BinaryData::bg_off_pngSize);
     bgOn = juce::ImageCache::getFromMemory (BinaryData::bg_on_png, BinaryData::bg_on_pngSize);
+    bgLegacy = juce::ImageCache::getFromMemory (BinaryData::bg_legacy_png, BinaryData::bg_legacy_pngSize);
+    bgLegacyOn = juce::ImageCache::getFromMemory (BinaryData::bg_legacy_on_png, BinaryData::bg_legacy_on_pngSize);
 
     addAndMakeVisible (fatKnob);
     addAndMakeVisible (colorKnob);
@@ -85,7 +87,7 @@ FatSatEditor::FatSatEditor (FatSatProcessor& p)
     colorKnob.setBounds (toBounds (SkinLayout::colorKnob));
     upwardKnob.setBounds (toBounds (SkinLayout::upwardKnob));
 
-    for (const auto* id : { "fatness", "color", "upward", "bypass" })
+    for (const auto* id : { "fatness", "color", "upward", "bypass", "legacy" })
         proc.apvts.addParameterListener (id, this);
 
     setOpaque (true);
@@ -94,7 +96,7 @@ FatSatEditor::FatSatEditor (FatSatProcessor& p)
 
 FatSatEditor::~FatSatEditor()
 {
-    for (const auto* id : { "fatness", "color", "upward", "bypass" })
+    for (const auto* id : { "fatness", "color", "upward", "bypass", "legacy" })
         proc.apvts.removeParameterListener (id, this);
 }
 
@@ -107,7 +109,10 @@ juce::Typeface::Ptr FatSatEditor::valueFace()
 
 void FatSatEditor::paint (juce::Graphics& g)
 {
-    const auto& bg = proc.apvts.getRawParameterValue ("bypass")->load() >= 0.5f ? bgOn : bgOff;
+    const bool bypassed = proc.apvts.getRawParameterValue ("bypass")->load() >= 0.5f;
+    const bool legacyOn = proc.apvts.getRawParameterValue ("legacy")->load() >= 0.5f;
+    const auto& bg = legacyOn ? (bypassed ? bgLegacyOn : bgLegacy)
+                              : (bypassed ? bgOn : bgOff);
     g.drawImage (bg, getLocalBounds().toFloat());
 
     drawValueText (g, FatSatParams::fatness, SkinLayout::fatValue);
@@ -138,17 +143,28 @@ void FatSatEditor::drawValueText (juce::Graphics& g, int paramIndex, const SkinL
 
 void FatSatEditor::mouseDown (const juce::MouseEvent& e)
 {
+    auto toggle = [this] (const char* id) {
+        auto* param = proc.apvts.getParameter (id);
+        const float next = param->getValue() >= 0.5f ? 0.0f : 1.0f;
+        param->beginChangeGesture();
+        param->setValueNotifyingHost (next);
+        param->endChangeGesture();
+    };
+
     const auto bypassRect = juce::Rectangle<float> (
         (float) SkinLayout::bypass.x, (float) SkinLayout::bypass.y,
         (float) SkinLayout::bypass.w, (float) SkinLayout::bypass.h);
     if (bypassRect.contains (e.position))
     {
-        auto* param = proc.apvts.getParameter ("bypass");
-        const float next = param->getValue() >= 0.5f ? 0.0f : 1.0f;
-        param->beginChangeGesture();
-        param->setValueNotifyingHost (next);
-        param->endChangeGesture();
+        toggle ("bypass");
+        return;
     }
+
+    const auto legacyRect = juce::Rectangle<float> (
+        (float) SkinLayout::legacy.x, (float) SkinLayout::legacy.y,
+        (float) SkinLayout::legacy.w, (float) SkinLayout::legacy.h);
+    if (legacyRect.contains (e.position))
+        toggle ("legacy");
 }
 
 void FatSatEditor::resized() {}

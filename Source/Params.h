@@ -12,7 +12,7 @@
 
 namespace FatSatParams {
 
-enum Index { fatness = 0, color, upward, bypass, numParams };
+enum Index { fatness = 0, color, upward, bypass, legacy, numParams };
 
 inline juce::String valueText (int index, float normalised)
 {
@@ -23,7 +23,8 @@ inline juce::String valueText (int index, float normalised)
         case fatness:  std::snprintf (text, sizeof (text), "%.0f", v * 100.0f); break;
         case color:    std::snprintf (text, sizeof (text), "%.1f", v * 10.0f);  break;
         case upward:   std::snprintf (text, sizeof (text), "%.1f", v * 4.0f);   break;
-        case bypass:   std::snprintf (text, sizeof (text), "%s", v >= 0.5f ? "On" : "Off"); break;
+        case bypass:
+        case legacy:   std::snprintf (text, sizeof (text), "%s", v >= 0.5f ? "On" : "Off"); break;
         default:       text[0] = 0; break;
     }
     return { text };
@@ -72,6 +73,11 @@ inline juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
 
     layout.add (std::make_unique<juce::AudioParameterBool> (
         juce::ParameterID { "bypass", 1 }, "Bypass", false));
+
+    // Legacy: the html prototype's WaveShaper-4x sound mode (pre-ADAA,
+    // pre-residual-blend, pre-headroom-dynamics).
+    layout.add (std::make_unique<juce::AudioParameterBool> (
+        juce::ParameterID { "legacy", 1 }, "Legacy", false));
 
     return layout;
 }

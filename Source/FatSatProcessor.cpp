@@ -78,6 +78,75 @@ float FatSatProcessor::inputCeiling (float drive, float asym) noexcept
     return static_cast<float> (std::min (inv (drive * (1 + asym)), inv (drive * (1 - asym))));
 }
 
+// --- Legacy WaveShaper-4x path (the html prototype's fallback mode) --------
+
+namespace {
+// 32-tap windowed-sinc filter, cutoff at the base-rate Nyquist, used both to
+// image-suppress on 4x interpolation and to anti-alias on decimation.
+struct Sinc4x
+{
+    std::array<std::array<float, 8>, 4> upPhases {}; // polyphase taps, sum 1 each
+    std::array<float, 32> down {};                   // decimation taps, sum 1
+
+    Sinc4x()
+    {
+        std::array<float, 32> h {};
+        float sum = 0.0f;
+        for (int m = 0; m < 32; ++m)
+        {
+            const double t = (m - 15.5) / 4.0;
+            const double sinc = std::abs (t) < 1.0e-9 ? 1.0 : std::sin (pi * t) / (pi * t);
+            const double w = 0.54 - 0.46 * std::cos (2.0 * pi * m / 31.0); // Hamming
+            h[(size_t) m] = (float) (sinc * w);
+            sum += h[(size_t) m];
+        }
+        for (int m = 0; m < 32; ++m)
+            down[(size_t) m] = h[(size_t) m] / sum;
+        for (int p = 0; p < 4; ++p)
+        {
+            float phaseSum = 0.0f;
+            for (int k = 0; k < 8; ++k)
+            {
+                upPhases[(size_t) p][(size_t) k] = h[(size_t) (p + 4 * k)];
+                phaseSum += upPhases[(size_t) p][(size_t) k];
+            }
+            for (int k = 0; k < 8; ++k)
+                upPhases[(size_t) p][(size_t) k] /= phaseSum;
+        }
+    }
+};
+
+const Sinc4x& sinc4x()
+{
+    static const Sinc4x taps;
+    return taps;
+}
+} // namespace
+
+float FatSatProcessor::shapeLegacy (int ch, float x, float drive, float asym) noexcept
+{
+    const auto& taps = sinc4x();
+    auto& st = os4x[ch];
+
+    st.upHist[(size_t) st.upIdx] = x;
+    st.upIdx = (st.upIdx + 1) & 7;
+
+    for (int p = 0; p < 4; ++p)
+    {
+        float acc = 0.0f;
+        for (int k = 0; k < 8; ++k)
+            acc += taps.upPhases[(size_t) p][(size_t) k] * st.upHist[(size_t) ((st.upIdx - 1 - k) & 7)];
+
+        st.downHist[(size_t) st.downIdx] = transfer (acc, drive, asym);
+        st.downIdx = (st.downIdx + 1) & 31;
+    }
+
+    float out = 0.0f;
+    for (int m = 0; m < 32; ++m)
+        out += taps.down[(size_t) m] * st.downHist[(size_t) ((st.downIdx - 1 - m) & 31)];
+    return out;
+}
+
 // --- Processor --------------------------------------------------------------
 
 FatSatProcessor::FatSatProcessor()
@@ -90,6 +159,7 @@ FatSatProcessor::FatSatProcessor()
     pColor = apvts.getRawParameterValue ("color");
     pUpward = apvts.getRawParameterValue ("upward");
     pBypass = apvts.getRawParameterValue ("bypass");
+    pLegacy = apvts.getRawParameterValue ("legacy");
 }
 
 void FatSatProcessor::resetDsp() noexcept
@@ -97,6 +167,7 @@ void FatSatProcessor::resetDsp() noexcept
     envFast = envSlow = programTime = lift = amountSmoothed = peakEnv = bassSq = headroomDb = bypassMix = 0;
     for (int c = 0; c < 2; ++c) {
         adaaReady[c] = false; prevX[c] = residualLP[c] = bassLP[c] = dcX[c] = dcY[c] = 0;
+        os4x[c].reset();
         lowCut35[c].clear(); colorEq[c].clear(); sidechainHp[c].clear(); dcBlock[c].clear();
         isoLow[c].clear(); isoPresence[c].clear(); isoHigh[c].clear();
     }
@@ -129,6 +200,8 @@ void FatSatProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     color = pColor->load();
     upward = pUpward->load();
     bypass = pBypass->load();
+    legacy = pLegacy->load();
+    legacyMode = legacy >= 0.5f;
 
     const int numSamples = buffer.getNumSamples();
     const int nCh = std::min ({ buffer.getNumChannels(), 2 });
@@ -184,14 +257,20 @@ void FatSatProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         const float targetGR = std::clamp (headCeilDb - detectorDb, -30.0f, 0.0f), grA = targetGR < headroomDb ? grAtk : grRel;
         headroomDb += grA * (targetGR - headroomDb); const float headGain = std::pow (10.0f, headroomDb / 20.0f);
         for (int c = 0; c < nCh; ++c) {
-            const float x = upOut[c] * pre * headGain; float y;
-            if (!adaaReady[c]) { y = transfer (x, d, asym); adaaReady[c] = true; }
+            const float x = upOut[c] * pre * (legacyMode ? 1.0f : headGain); float y;
+            if (legacyMode) {
+                // html fallback mode: WaveShaper-4x pointwise curve, no ADAA,
+                // no residual blend and no headroom dynamics.
+                y = shapeLegacy (c, x, d, asym);
+            }
+            else if (!adaaReady[c]) { y = transfer (x, d, asym); adaaReady[c] = true; }
             else {
                 const double dx = x - prevX[c];
                 y = std::abs (dx) < 1e-5 ? transfer (.5f * (x + prevX[c]), d, asym)
                                          : static_cast<float> ((primitive (x, d, asym) - primitive (prevX[c], d, asym)) / dx);
             }
-            residualLP[c] += residualAlpha * (y - x - residualLP[c]); float wet = x + residualLP[c];
+            residualLP[c] += residualAlpha * (y - x - residualLP[c]);
+            float wet = legacyMode ? y : x + residualLP[c];
             wet = dcBlock[c].process (wet); wet = isoHigh[c].process (isoPresence[c].process (isoLow[c].process (wet)));
             clipped[c] = wet; prevX[c] = x;
         }

@@ -11,17 +11,18 @@ The interface is a bitmap skin generated from the mockup, with live value
 texts drawn on top:
 
 - `design/render_mockup.py` renders `design/FatSat-plugin-mockup.html` with
-  headless Chromium (Playwright) into `Resources/bg_off.png` / `Resources/bg_on.png`
-  (Bypass off/on states, 2x resolution) plus `Source/SkinLayout.h` (measured
-  geometry of knobs, value texts and the Bypass button).
+  headless Chromium (Playwright) into `Resources/bg_off.png` / `bg_on.png` /
+  `bg_legacy.png` / `bg_legacy_on.png` (Bypass x Legacy states, 2x resolution)
+  plus `Source/SkinLayout.h` (measured geometry of knobs, value texts and the
+  Bypass/Legacy buttons).
 - The three value texts (`24`, `5.0`, …) are the only dynamic visuals; they are
   drawn in JUCE with the same font as the mockup (Inter ExtraBold, embedded as
   `Resources/Inter-ExtraBold.ttf`) at the exact measured positions.
 - Knobs respond to **vertical mouse dragging** (full range over 180 px, exactly
   like the mockup's `cursor: ns-resize` controls), double-click resets to the
   default, arrow keys step, Home/End jump to min/max.
-- Bypass toggles by clicking the button; the pressed look is the mockup's
-  `aria-pressed="true"` state.
+- Bypass and Legacy toggle by clicking the buttons; the pressed look is the
+  mockup's `aria-pressed="true"` state.
 
 After changing the mockup or its CSS, re-run the render:
 
@@ -38,11 +39,21 @@ python3 design/render_mockup.py
 | Color     | 0..1 | 0.50 | dB peak EQ, `v*10` |
 | Upward    | 0..1 | 0.50 | parallel upward comp, `v*4` |
 | Bypass    | off/on | off | smooth 25 ms bypass ramp |
+| Legacy    | off/on | off | html WaveShaper-4x sound mode |
 
 DSP chain (verbatim port): 35 Hz HP → Color peaking EQ (6 kHz) → upward
 compression with program-dependent release and mid/side width → pre-gain →
 headroom dynamics → ADAA asymmetric soft saturation → residual blend →
 DC blocker → post-isolation EQ (120/3.2k/9k, Fatness-dependent).
+
+### Legacy mode
+
+The Legacy button switches the saturator stage to the sound the html prototype
+had before the ADAA/headroom "smoothing" work — i.e. exactly its fallback
+WaveShaper-4x path: the same asymmetric knee curve, evaluated pointwise over a
+4x oversampler (32-tap windowed-sinc). Headroom dynamics, ADAA and the
+residual blend are bypassed; pre-clip, DC blocker and the post-isolation EQ
+stay. Everything else (upward comp, EQs, bypass ramp) is unchanged.
 
 ## Building
 

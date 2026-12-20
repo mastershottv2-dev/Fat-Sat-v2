@@ -4,7 +4,7 @@
 
 namespace SkinLayout {
 constexpr double uiWidth = 440;
-constexpr double uiHeight = 507;
+constexpr double uiHeight = 492;
 
 struct Rect { double x, y, w, h; };
 struct ValueText { Rect rect; double fontSizePx; double trackingPx; unsigned int color; };
@@ -13,6 +13,7 @@ constexpr Rect fatKnob    = { 132, 101, 176, 176 };
 constexpr Rect colorKnob  = { 67.5, 309, 110, 110 };
 constexpr Rect upwardKnob = { 262.5, 309, 110, 110 };
 constexpr Rect bypass     = { 341, 17, 78, 27 };
+constexpr Rect legacy     = { 342, 96, 78, 27 };
 
 constexpr ValueText fatValue    = { { 197.98, 174.5, 44.02, 34 }, 34, -1.53, 0xf1eee3 };
 constexpr ValueText colorValue  = { { 108.48, 355.5, 28.02, 18 }, 18, -0.81, 0xf1eee3 };

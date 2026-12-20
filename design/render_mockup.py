@@ -56,7 +56,8 @@ EXTRACT = r"""
   return {
     plugin: { w: +pr.width.toFixed(2), h: +pr.height.toFixed(2) },
     knobs,
-    bypass: rel(b)
+    bypass: rel(b),
+    legacy: rel(document.getElementById('legacy'))
   };
 }
 """
@@ -92,6 +93,7 @@ constexpr Rect fatKnob    = {rect(layout['knobs']['fat']['knob'])};
 constexpr Rect colorKnob  = {rect(layout['knobs']['color']['knob'])};
 constexpr Rect upwardKnob = {rect(layout['knobs']['upward']['knob'])};
 constexpr Rect bypass     = {rect(layout['bypass'])};
+constexpr Rect legacy     = {rect(layout['legacy'])};
 
 constexpr ValueText fatValue    = {value('fat')};
 constexpr ValueText colorValue  = {value('color')};
@@ -129,30 +131,42 @@ def main() -> int:
         plugin = page.locator(".plugin")
 
         # Bake the static skin: hide the three dynamic value texts and the
-        # rotating indicators (the editor draws live ticks on top).
+        # rotating indicators (the editor draws live ticks on top), and kill
+        # CSS transitions so pressed states are captured exactly.
         page.evaluate(
             "() => {"
             " document.querySelectorAll('.value')"
             ".forEach(e => e.style.visibility = 'hidden');"
             " document.querySelectorAll('.indicator')"
             ".forEach(e => e.style.visibility = 'hidden');"
+            " document.querySelectorAll('.bypass')"
+            ".forEach(e => e.style.transition = 'none');"
             "}"
         )
-        plugin.screenshot(path=str(RES / "bg_off.png"))
+        # Four baked states: BYPASS x LEGACY (each either plain or pressed).
+        def press(button_id: str, value: bool) -> None:
+            page.evaluate(
+                "(a) => document.getElementById(a.id)"
+                ".setAttribute('aria-pressed', a.v)",
+                {"id": button_id, "v": "true" if value else "false"},
+            )
 
-        # Bypass engaged variant.
-        page.evaluate(
-            "() => document.getElementById('bypass')"
-            ".setAttribute('aria-pressed', 'true')"
-        )
-        plugin.screenshot(path=str(RES / "bg_on.png"))
+        for byp, leg, name in [
+            (False, False, "bg_off.png"),
+            (True, False, "bg_on.png"),
+            (False, True, "bg_legacy.png"),
+            (True, True, "bg_legacy_on.png"),
+        ]:
+            press("bypass", byp)
+            press("legacy", leg)
+            plugin.screenshot(path=str(RES / name))
 
         browser.close()
 
     (RES / "layout.json").write_text(json.dumps(layout, indent=2))
     write_skin_header(layout)
     print(json.dumps(layout, indent=2))
-    print(f"\nwrote {RES/'bg_off.png'}, {RES/'bg_on.png'}, "
+    print(f"\nwrote bg_off/bg_on/bg_legacy/bg_legacy_on.png, "
           f"{RES/'layout.json'}, {SRC/'SkinLayout.h'}")
     return 0
 

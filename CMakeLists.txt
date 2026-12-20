@@ -47,6 +47,8 @@ juce_add_binary_data(FatSatAssets
     Resources/Inter-ExtraBold.ttf
     Resources/bg_off.png
     Resources/bg_on.png
+    Resources/bg_legacy.png
+    Resources/bg_legacy_on.png
 )
 
 target_compile_features(FatSat PRIVATE cxx_std_17)
