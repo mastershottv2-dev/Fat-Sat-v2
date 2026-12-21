@@ -1,4 +1,13 @@
 cmake_minimum_required(VERSION 3.22)
+
+# macOS: build for High Sierra 10.13 and newer (universal x86_64 + arm64).
+# NOTE: Xcode 27+ no longer supports deployment targets below macOS 12 --
+# when building with such an Xcode, raise this to 12.0 or override:
+#   -DCMAKE_OSX_DEPLOYMENT_TARGET=...
+if(APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+  set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
+endif()
+
 project(FatSatJuce VERSION 0.1.0)
 
 # JUCE location: explicit cache var > third_party/juce > FetchContent.
@@ -16,13 +25,19 @@ else()
   FetchContent_MakeAvailable(juce)
 endif()
 
+# VST3 everywhere; AU additionally on macOS (Logic Pro hosts Audio Units only).
+set(FATSAT_FORMATS VST3)
+if(APPLE)
+  list(APPEND FATSAT_FORMATS AU)
+endif()
+
 juce_add_plugin(FatSat
   PRODUCT_NAME "FatSat"
   COMPANY_NAME "FAT//SAT"
   BUNDLE_ID "com.fatsat.vst3"
   PLUGIN_MANUFACTURER_CODE Ftsa
   PLUGIN_CODE Fts3
-  FORMATS VST3
+  FORMATS ${FATSAT_FORMATS}
   IS_SYNTH FALSE
   NEEDS_MIDI_INPUT FALSE
   NEEDS_MIDI_OUTPUT FALSE

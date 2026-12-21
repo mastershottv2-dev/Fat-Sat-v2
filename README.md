@@ -68,6 +68,10 @@ cmake --build build --target FatSat_VST3 -j
 # Windows (Visual Studio 2022)
 scripts\setup-juce.ps1      # clones JUCE into third_party\juce
 scripts\build-windows.ps1   # builds Release x64 VST3
+
+# macOS (universal: x86_64 + arm64)
+scripts/build-macos.sh      # Release VST3 + AU, min macOS 10.13 (High Sierra)
+
 ```
 
 To use a local JUCE checkout instead of FetchContent:
@@ -78,8 +82,18 @@ cmake -S . -B build -DFATSAT_JUCE_DIR=/path/to/JUCE
 
 ## GitHub Actions
 
-`.github/workflows/build.yml` builds Windows and Linux VST3 binaries on every
-push and uploads them as artifacts.
+`.github/workflows/build.yml` builds Windows, Linux and macOS VST3 binaries
+(manual `workflow_dispatch` only) and uploads them as artifacts. The macOS job
+produces a universal binary (x86_64 for macOS 10.13+, arm64 for macOS 11+) in
+two formats: VST3 and AU. Logic Pro hosts Audio Units only -- install the
+`FatSat.component` bundle into `~/Library/Audio/Plug-Ins/Components/` (the CI
+job validates it with `auval`).
+
+macOS notes: the x86_64 slice runs on High Sierra 10.13.6 (e.g. 2011 MacBook
+Pro); the arm64 slice covers Apple Silicon natively. Binaries are ad-hoc
+signed; when copying a downloaded `.vst3` on newer macOS, clear the quarantine
+flag if a host refuses to load it: `xattr -dr com.apple.quarantine FatSat.vst3`.
+For distribution without Gatekeeper warnings sign with a Developer ID.
 
 ## License
 
