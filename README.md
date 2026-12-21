@@ -67,7 +67,7 @@ cmake --build build --target FatSat_VST3 -j
 
 # Windows (Visual Studio 2022)
 scripts\setup-juce.ps1      # clones JUCE into third_party\juce
-scripts\build-windows.ps1   # builds Release x64 VST3 + Standalone
+scripts\build-windows.ps1   # builds Release x64 VST3
 ```
 
 To use a local JUCE checkout instead of FetchContent:

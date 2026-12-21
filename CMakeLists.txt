@@ -22,7 +22,7 @@ juce_add_plugin(FatSat
   BUNDLE_ID "com.fatsat.vst3"
   PLUGIN_MANUFACTURER_CODE Ftsa
   PLUGIN_CODE Fts3
-  FORMATS VST3 Standalone
+  FORMATS VST3
   IS_SYNTH FALSE
   NEEDS_MIDI_INPUT FALSE
   NEEDS_MIDI_OUTPUT FALSE
@@ -49,6 +49,8 @@ juce_add_binary_data(FatSatAssets
     Resources/bg_on.png
     Resources/bg_legacy.png
     Resources/bg_legacy_on.png
+    Resources/btn_legacy_off.png
+    Resources/btn_legacy_on.png
 )
 
 target_compile_features(FatSat PRIVATE cxx_std_17)

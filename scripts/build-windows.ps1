@@ -11,10 +11,9 @@ $build = Join-Path $root "build"
 cmake -S $root -B $build -G "Visual Studio 17 2022" -A x64
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-cmake --build $build --config Release --target FatSat_VST3 FatSat_Standalone
+cmake --build $build --config Release --target FatSat_VST3
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host ""
 Write-Host "Built:"
 Get-ChildItem -Recurse -Path $build -Filter "FatSat*.vst3" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
-Get-ChildItem -Recurse -Path $build -Filter "FatSat*.exe" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName

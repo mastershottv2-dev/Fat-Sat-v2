@@ -74,6 +74,8 @@ FatSatEditor::FatSatEditor (FatSatProcessor& p)
     bgOn = juce::ImageCache::getFromMemory (BinaryData::bg_on_png, BinaryData::bg_on_pngSize);
     bgLegacy = juce::ImageCache::getFromMemory (BinaryData::bg_legacy_png, BinaryData::bg_legacy_pngSize);
     bgLegacyOn = juce::ImageCache::getFromMemory (BinaryData::bg_legacy_on_png, BinaryData::bg_legacy_on_pngSize);
+    btnLegacyOff = juce::ImageCache::getFromMemory (BinaryData::btn_legacy_off_png, BinaryData::btn_legacy_off_pngSize);
+    btnLegacyOn = juce::ImageCache::getFromMemory (BinaryData::btn_legacy_on_png, BinaryData::btn_legacy_on_pngSize);
 
     addAndMakeVisible (fatKnob);
     addAndMakeVisible (colorKnob);
@@ -114,6 +116,12 @@ void FatSatEditor::paint (juce::Graphics& g)
     const auto& bg = legacyOn ? (bypassed ? bgLegacyOn : bgLegacy)
                               : (bypassed ? bgOn : bgOff);
     g.drawImage (bg, getLocalBounds().toFloat());
+
+    // Legacy button: bitmap layer (bitmaps live in Resources/btn_legacy_*.png,
+    // drawn here so the whole surface is clickable in mouseDown).
+    g.drawImage (legacyOn ? btnLegacyOn : btnLegacyOff,
+                 juce::Rectangle<float> ((float) SkinLayout::legacy.x, (float) SkinLayout::legacy.y,
+                                         (float) SkinLayout::legacy.w, (float) SkinLayout::legacy.h));
 
     drawValueText (g, FatSatParams::fatness, SkinLayout::fatValue);
     drawValueText (g, FatSatParams::color, SkinLayout::colorValue);

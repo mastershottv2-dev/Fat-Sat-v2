@@ -131,7 +131,8 @@ def main() -> int:
         plugin = page.locator(".plugin")
 
         # Bake the static skin: hide the three dynamic value texts and the
-        # rotating indicators (the editor draws live ticks on top), and kill
+        # rotating indicators (the editor draws live ticks on top), hide the
+        #legacy button layer (the editor draws the button bitmaps live), and kill
         # CSS transitions so pressed states are captured exactly.
         page.evaluate(
             "() => {"
@@ -139,7 +140,7 @@ def main() -> int:
             ".forEach(e => e.style.visibility = 'hidden');"
             " document.querySelectorAll('.indicator')"
             ".forEach(e => e.style.visibility = 'hidden');"
-            " document.querySelectorAll('.bypass')"
+            " const lg = document.getElementById('legacy');"" if (lg) lg.style.visibility = 'hidden';"" document.querySelectorAll('.bypass')"
             ".forEach(e => e.style.transition = 'none');"
             "}"
         )

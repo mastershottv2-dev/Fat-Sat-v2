@@ -28,6 +28,7 @@ private:
     FatSatProcessor& proc;
     SkinKnob fatKnob, colorKnob, upwardKnob;
     juce::Image bgOff, bgOn, bgLegacy, bgLegacyOn;
+    juce::Image btnLegacyOff, btnLegacyOn;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (FatSatEditor)
 };
