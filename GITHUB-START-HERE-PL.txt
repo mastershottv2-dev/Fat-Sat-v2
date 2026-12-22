@@ -1,0 +1,10 @@
+FAT//SAT — paczka źródłowa do GitHuba
+
+Konfiguracja GitHub Actions:
+- Windows x64: VST3
+- Linux x64: VST3
+- macOS: AU + VST3, universal x86_64 + arm64; Intel slice celuje w macOS 10.13 High Sierra.
+
+To paczka źródłowa, NIE gotowe binarki. Po wgraniu do repozytorium uruchom ręcznie: Actions → build → Run workflow. Pobierz artefakty FatSat-Windows-x64, FatSat-Linux-x64 oraz FatSat-macOS-universal (AU + VST3).
+
+Workflow jest tylko ręczny. AAX i standalone są wyłączone.
