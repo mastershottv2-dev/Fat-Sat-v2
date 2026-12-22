@@ -11,13 +11,12 @@ jobs:
       - name: Configure
         run: cmake -S . -B build
       - name: Build
-        run: cmake --build build --config Release --target FatSat_VST3 FatSat_Standalone
+        run: cmake --build build --config Release --target FatSat_VST3
       - uses: actions/upload-artifact@v4
         with:
           name: FatSat-Windows-x64
           path: |
             build/FatSat_artefacts/Release/VST3/**
-            build/FatSat_artefacts/Release/Standalone/**
 
   linux:
     runs-on: ubuntu-latest
@@ -37,3 +36,42 @@ jobs:
         with:
           name: FatSat-Linux-x64
           path: build/FatSat_artefacts/Release/VST3/**
+
+  macos:
+    # Pin Intel-hosted runner explicitly: macos-14 currently resolves to an
+    # unsupported ARM64 runner configuration in GitHub Actions.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      # Xcode 27+ refuses deployment targets below macOS 12. Prefer an older
+      # Xcode so the x86_64 slice can still target High Sierra 10.13.
+      - name: Select Xcode (supports macOS 10.13 deployment target)
+        run: |
+          for v in 15.4 15.3 15.2 15.1 15.0.1 16.4 16.3 16.2 16.1 16.0; do
+            p="/Applications/Xcode_${v}.app"
+            if [ -d "$p" ]; then sudo xcode-select -s "$p"; echo "Xcode ${v} selected"; break; fi
+          done
+          xcodebuild -version
+      - name: Configure (universal x86_64 + arm64, min 10.13)
+        run: >
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+      - name: Build (VST3 + AU)
+        run: cmake --build build --config Release --target FatSat_VST3 FatSat_AU -j3
+      - name: Validate AU for Logic (auval)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/FatSat_artefacts/Release/AU/FatSat.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -v aufx Fts3 Ftsa
+      - name: Ad-hoc codesign
+        run: |
+          codesign --force --deep -s - "build/FatSat_artefacts/Release/VST3/FatSat.vst3"
+          codesign --force --deep -s - "build/FatSat_artefacts/Release/AU/FatSat.component"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FatSat-macOS-universal
+          path: |
+            build/FatSat_artefacts/Release/VST3/**
+            build/FatSat_artefacts/Release/AU/**
